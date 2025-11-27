@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tarefa Prática 1 - SweetAlert2</title>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 30px;
+        }
+        input, button {
+            padding: 10px;
+            margin-right: 10px;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+        }
+        button {
+            cursor: pointer;
+            background-color: #5bc0de;
+            color: white;
+            border: none;
+        }
+    </style>
+</head>
+<body>
+
+    <h3>SweetAlert2 - Mostrar Mensagem Modificada</h3>
+    
+    <input type="text" id="mensagemInput" placeholder="Digite sua mensagem aqui...">
+    
+    <button id="mostrarMensagemBtn">Mostrar Mensagem</button>
+
+    <script>
+        
+        const mensagemInput = document.getElementById("mensagemInput");
+        const mostrarMensagemBtn = document.getElementById("mostrarMensagemBtn");
+
+        
+        mostrarMensagemBtn.addEventListener("click", () => {
+            
+            const mensagemDigitada = mensagemInput.value;
+
+            
+            Swal.fire({
+                title: 'Mensagem do Usuário',
+                text: mensagemDigitada || 'Você não digitou nenhuma mensagem!',
+                icon: 'info', 
+                confirmButtonText: 'Entendi'
+            });
+        });
+    </script>
+
+</body>
+</html>
