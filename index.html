@@ -1,56 +1,193 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tarefa Prática 1 - SweetAlert2</title>
+    <title>Tarefas Práticas - SweetAlert2 e Disney API</title>
+    
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
     <style>
         body {
             font-family: Arial, sans-serif;
-            padding: 30px;
+            padding: 20px;
+            background-color: #f4f4f9;
         }
-        input, button {
+        .container {
+            max-width: 800px;
+            margin: 20px auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        h2 {
+            color: #333;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+            margin-top: 30px;
+        }
+       
+        input[type="text"], input[type="number"] {
             padding: 10px;
             margin-right: 10px;
-            border-radius: 4px;
             border: 1px solid #ccc;
+            border-radius: 4px;
         }
         button {
-            cursor: pointer;
-            background-color: #5bc0de;
+            padding: 10px 15px;
+            background-color: #007bff;
             color: white;
             border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        
+        #resultadoDisney {
+            margin-top: 20px;
+            padding: 15px;
+            border: 1px dashed #aaa;
+            border-radius: 4px;
+            min-height: 100px;
+            text-align: center;
+        }
+        #resultadoDisney img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 50%;
+            margin-bottom: 10px;
+            max-height: 200px;
+            object-fit: cover;
+            border: 3px solid #007bff;
+        }
+        .character-name {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #28a745;
+        }
+        .error {
+            color: #dc3545;
+            font-weight: bold;
         }
     </style>
 </head>
 <body>
+    <div class="container">
+        
+        <h2>💬 Tarefa 1: SweetAlert2</h2>
+        <div>
+            <label for="messageInput">Digite a mensagem para o alerta:</label>
+            <input type="text" id="messageInput" placeholder="Ex: Boa noite, professor!" style="width: 250px;">
+            <button id="showAlertButton">Mostrar Mensagem</button>
+        </div>
 
-    <h3>SweetAlert2 - Mostrar Mensagem Modificada</h3>
-    
-    <input type="text" id="mensagemInput" placeholder="Digite sua mensagem aqui...">
-    
-    <button id="mostrarMensagemBtn">Mostrar Mensagem</button>
+        <hr>
+
+        <h2>🐭 Tarefa 2: Disney API</h2>
+        <div>
+            <label for="characterId">ID do Personagem (ex: 43):</label>
+            <input type="number" id="characterId" min="1" placeholder="ID" style="width: 100px;">
+            <button id="searchButton">Buscar Personagem</button>
+        </div>
+        
+        <div id="resultadoDisney">
+            <p>Use o campo acima para buscar um personagem pelo seu ID.</p>
+        </div>
+    </div>
 
     <script>
         
-        const mensagemInput = document.getElementById("mensagemInput");
-        const mostrarMensagemBtn = document.getElementById("mostrarMensagemBtn");
+        const messageInput = document.getElementById('messageInput');
+        const showAlertButton = document.getElementById('showAlertButton');
+
+        showAlertButton.addEventListener('click', showSweetAlert);
+
+        function showSweetAlert() {
+           
+            const userMessage = messageInput.value.trim();
+
+            if (userMessage === "") {
+               
+                Swal.fire({
+                    title: 'Ops!',
+                    text: 'Por favor, digite uma mensagem.',
+                    icon: 'warning',
+                    confirmButtonText: 'Entendi'
+                });
+            } else {
+                
+                Swal.fire({
+                    title: 'Mensagem do Usuário:',
+                    text: userMessage,
+                    icon: 'info',
+                    confirmButtonText: 'Fechar'
+                });
+            }
+        }
+
+
+      
+        const inputId = document.getElementById('characterId');
+        const searchButton = document.getElementById('searchButton');
+        const resultadoDiv = document.getElementById('resultadoDisney');
+
+        searchButton.addEventListener('click', fetchCharacter);
 
         
-        mostrarMensagemBtn.addEventListener("click", () => {
-            
-            const mensagemDigitada = mensagemInput.value;
+        async function fetchCharacter() {
+            const id = inputId.value.trim();
 
-            
-            Swal.fire({
-                title: 'Mensagem do Usuário',
-                text: mensagemDigitada || 'Você não digitou nenhuma mensagem!',
-                icon: 'info', 
-                confirmButtonText: 'Entendi'
-            });
-        });
+           
+            if (!id || id <= 0) {
+                resultadoDiv.innerHTML = '<p class="error">Por favor, digite um ID de personagem válido (maior que 0).</p>';
+                return;
+            }
+
+           
+            const apiUrl = `https://api.disneyapi.dev/character/${id}`;
+            resultadoDiv.innerHTML = '<p>Carregando...</p>'; // Feedback
+
+            try {
+                
+                const response = await fetch(apiUrl);
+
+                
+                if (!response.ok) {
+                   
+                    resultadoDiv.innerHTML = '<p class="error">Personagem não encontrado.</p>';
+                    return; 
+                }
+
+                
+                const data = await response.json();
+                
+                
+                const character = data.data;
+
+              
+                if (character && character.name && character.imageUrl) {
+                    const name = character.name;
+                    const imageUrl = character.imageUrl;
+
+                    
+                    resultadoDiv.innerHTML = `
+                        <img src="${imageUrl}" alt="Imagem de ${name}">
+                        <p class="character-name">${name}</p>
+                    `;
+                } else {
+                    resultadoDiv.innerHTML = '<p class="error">Dados incompletos do personagem.</p>';
+                }
+
+            } catch (error) {
+                
+                console.error('Erro na requisição da API:', error);
+                resultadoDiv.innerHTML = '<p class="error">Ocorreu um erro de conexão. Verifique sua URL ou internet.</p>';
+            }
+        }
     </script>
-
 </body>
 </html>
